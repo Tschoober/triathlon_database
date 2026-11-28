@@ -2,8 +2,8 @@
    Er speichert nur die App-Dateien. Die Trainingsdaten liegen in der App selbst
    (Gerätespeicher) und im privaten GitHub-Daten-Repository.
    Version und Dateiliste setzt build.mjs beim Bauen ein. */
-const CACHE = 'tricloud-app-a3dbd02164';
-const CORE = ["./","./index.html","./assets/app-4ec05c9c96.js","./assets/app-a601bbaae1.css","./manifest.webmanifest","./favicon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+const CACHE = 'tricloud-app-2c9cd45ffe';
+const CORE = ["./","./index.html","./assets/app-267b50a8ac.js","./assets/app-288ab9e293.css","./manifest.webmanifest","./favicon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
