@@ -4,8 +4,8 @@
    Außerdem nimmt er Dateien entgegen, die auf Android über „Teilen → TriCloud“
    geschickt werden (Excel-Protokoll oder Datenbank-Datei).
    Version und Dateiliste setzt build.mjs beim Bauen ein. */
-const CACHE = 'tricloud-app-fbafc39b2e';
-const CORE = ["./","./index.html","./assets/app-a64203850d.js","./assets/app-cb353109ff.css","./manifest.webmanifest","./favicon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+const CACHE = 'tricloud-app-42fae99f54';
+const CORE = ["./","./index.html","./assets/app-ed3f9ac322.js","./assets/app-2cde2c8b7b.css","./manifest.webmanifest","./favicon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
