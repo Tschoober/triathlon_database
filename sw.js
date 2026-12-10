@@ -4,12 +4,13 @@
    Außerdem nimmt er Dateien entgegen, die auf Android über „Teilen → TriCloud“
    geschickt werden (Excel-Protokoll oder Datenbank-Datei).
    Version und Dateiliste setzt build.mjs beim Bauen ein. */
-const CACHE = 'tricloud-app-42fae99f54';
-const CORE = ["./","./index.html","./assets/app-ed3f9ac322.js","./assets/app-2cde2c8b7b.css","./manifest.webmanifest","./favicon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+const CACHE = 'tricloud-app-3b48d9fb71';
+const CORE = ["./","./index.html","./assets/app-7db644ddd5.js","./assets/app-2cde2c8b7b.css","./manifest.webmanifest","./favicon.svg","./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE).catch(() => undefined)));
+  // cache: 'reload' umgeht den Browser-Zwischenspeicher – sonst kann die alte Seite im neuen Speicher landen
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE.map((u) => new Request(u, { cache: 'reload' }))).catch(() => undefined)));
 });
 
 self.addEventListener('activate', (event) => {
@@ -54,18 +55,26 @@ self.addEventListener('fetch', (event) => {
   // Anfragen an GitHub, Gemini usw. nie anfassen
   if (url.origin !== self.location.origin) return;
 
-  // Seitenaufruf: zuerst Netz (neue Version), sonst gespeicherte Version
+  // Seitenaufruf: zuerst Netz (neue Version), sonst gespeicherte Version.
+  // cache: 'no-cache' fragt beim Server nach, ob sich die Seite geändert hat. Ohne das zeigt der Browser nach
+  // einem Update bis zu 10 Minuten die alte Seite (GitHub Pages erlaubt 10 min Zwischenspeicher).
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req.url, { cache: 'no-cache' })
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && !res.redirected) {
             const copy = res.clone();
             caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
           }
-          return res;
+          // Antworten nach Weiterleitung dürfen nicht direkt für Seitenaufrufe benutzt werden
+          return res.redirected ? Response.redirect(res.url, 302) : res;
         })
-        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
+        .catch(() =>
+          caches
+            .match('./index.html')
+            .then((hit) => hit || caches.match('./'))
+            .then((hit) => hit || Response.error())
+        )
     );
     return;
   }
